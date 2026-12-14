@@ -328,6 +328,43 @@ test("booked request cards distinguish overdue, today, and future visits", async
   assert.doesNotMatch(await page.locator("#visitList").textContent(), /Customer 1/);
 });
 
+test("a mistaken job completion can be reopened after confirmation", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => {
+    const key = "serviceBusinessOS.leads.v1";
+    const payload = JSON.parse(localStorage.getItem(key));
+    payload.leads = [payload.leads[2]];
+    localStorage.setItem(key, JSON.stringify(payload));
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Mark job completed for Priya Shah" }).click();
+  await page.getByRole("button", { name: "Plan repeat follow-up for Priya Shah" }).click();
+  await page.locator("#repeatDate").fill(dateOffset(0));
+  await page.getByRole("button", { name: "Save reminder" }).click();
+  assert.equal(await page.locator("#dueCount").textContent(), "1");
+  const reopen = page.getByRole("button", { name: "Reopen completed job for Priya Shah" });
+  page.once("dialog", (dialog) => {
+    assert.match(dialog.message(), /Reopen Priya Shah's completed job.*removes its repeat reminder/);
+    dialog.dismiss();
+  });
+  await reopen.click();
+  assert.equal(await page.locator("#dueCount").textContent(), "1");
+  assert.equal(await reopen.count(), 1);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await reopen.click();
+  await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-3"]');
+  assert.equal(await page.locator("#dueCount").textContent(), "0");
+  assert.match(await page.locator("#visitList").textContent(), /Priya Shah/);
+  assert.equal(await page.getByRole("button", { name: "Mark job completed for Priya Shah" }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Plan repeat follow-up for Priya Shah" }).count(), 0);
+  await page.reload();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")).leads[0]);
+  assert.equal(saved.status, "booked");
+  assert.equal(saved.job.status, "scheduled");
+  assert.equal(saved.job.repeatDate, undefined);
+});
+
 test("skip link focuses the workspace and backup messages use one live region", async (t) => {
   const page = await openWorkspace(t);
   await page.keyboard.press("Tab");

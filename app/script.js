@@ -350,6 +350,8 @@ function buildLeadCard(lead) {
     actions.append(complete);
   }
   if (lead.job?.status === "completed") {
+    const reopen = actionButton("Reopen job", "reopen", "lead-action", "Reopen completed job");
+    actions.append(reopen);
     const repeat = actionButton(lead.job.repeatDate ? "Edit repeat reminder" : "Plan repeat follow-up", "repeat", "lead-action next");
     actions.append(repeat);
   }
@@ -653,6 +655,22 @@ function handleLeadAction(event) {
     lead.status = "closed";
     const saved = persist(); render();
     if (saved) announce(`${lead.customerName}'s job marked completed.`);
+    returnToLead(lead.id);
+    return;
+  }
+  if (button.dataset.action === "reopen") {
+    if (lead.job?.status !== "completed") return;
+    const reminder = lead.job.repeatDate ? " This also removes its repeat reminder." : "";
+    if (!window.confirm(`Reopen ${lead.customerName}'s completed job?${reminder} You can mark it completed again later.`)) {
+      announce(`Reopening canceled for ${lead.customerName}.`);
+      return;
+    }
+    lead.job.status = "scheduled";
+    delete lead.job.repeatDate;
+    lead.status = "booked";
+    const saved = persist();
+    render();
+    if (saved) announce(`${lead.customerName}'s job reopened.`);
     returnToLead(lead.id);
     return;
   }
