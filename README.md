@@ -12,6 +12,8 @@ An incorrect sample request can be deleted from its Edit details form after conf
 
 Booked request cards label visits scheduled for today or earlier, matching the owner overview. An overdue visit stays visible until it is rescheduled or marked completed.
 
+If a sample job was marked completed by mistake, Reopen job returns it to the booked stage after confirmation. Reopening removes its repeat reminder so the next action matches the job's corrected status.
+
 ## Open the projects
 
 - Open [app/index.html](app/index.html) to explore the Service Business OS prototype. It is a browser-local demo; use example information rather than real customer records.

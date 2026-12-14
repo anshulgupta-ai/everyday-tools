@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-14 — correct a mistaken job completion
+
+- Completed sample jobs now offer Reopen job. A confirmation explains when a repeat reminder will be removed; cancel keeps the job unchanged. Confirming restores the booked stage and scheduled visit, updates the overview and due work, and saves the correction in this browser.
+- Added headless coverage for canceling, reopening a job with a repeat reminder, restored focus, and persistence after reload. All fourteen workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with long sample names and dense notes. The new action stayed inside each card with no horizontal overflow or clipping.
+- Next milestone: manual screen-reader review of the inquiry-to-repeat, correction, deletion, and backup paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-11 — clearer visit timing on request cards
 
 - Scheduled request cards now say when a visit is overdue or today, matching the owner overview. Future visits still say Booked for; completed visits keep their completion label. The overdue and today text is emphasized without relying on color alone.
