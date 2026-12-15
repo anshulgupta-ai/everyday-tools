@@ -365,6 +365,46 @@ test("a mistaken job completion can be reopened after confirmation", async (t) =
   assert.equal(saved.job.repeatDate, undefined);
 });
 
+test("date-based work refreshes when an open tab crosses into a new day", async (t) => {
+  const page = await openWorkspace(t);
+  const tomorrow = dateOffset(1);
+  await page.evaluate((date) => {
+    const key = "serviceBusinessOS.leads.v1";
+    const payload = JSON.parse(localStorage.getItem(key));
+    payload.leads = [
+      { ...payload.leads[0], followUpDate: date },
+      { ...payload.leads[2], job: { ...payload.leads[2].job, scheduledDate: date } },
+    ];
+    localStorage.setItem(key, JSON.stringify(payload));
+  }, tomorrow);
+  await page.reload();
+  assert.equal(await page.locator("#dueCount").textContent(), "0");
+  assert.match(await page.locator('.lead-card[data-lead-id="demo-3"] .job-summary').textContent(), /Booked for/);
+  await page.getByRole("button", { name: "Edit details for Morgan Ellis" }).focus();
+  await page.evaluate((date) => {
+    const NativeDate = Date;
+    globalThis.Date = class extends NativeDate {
+      constructor(...args) { if (args.length) super(...args); else super(`${date}T12:00:00`); }
+      static now() { return new NativeDate(`${date}T12:00:00`).getTime(); }
+    };
+    window.dispatchEvent(new Event("focus"));
+  }, tomorrow);
+  assert.equal(await page.locator("#dueCount").textContent(), "1");
+  assert.match(await page.locator('.lead-card[data-lead-id="demo-3"] .job-summary').textContent(), /Visit today/);
+  await assertFocusedInViewport(page, '.lead-card[data-lead-id="demo-1"]');
+  await page.locator("#visitList button").first().focus();
+  await page.evaluate((date) => {
+    const PriorDate = Date;
+    globalThis.Date = class extends PriorDate {
+      constructor(...args) { if (args.length) super(...args); else super(`${date}T12:00:00`); }
+      static now() { return new PriorDate(`${date}T12:00:00`).getTime(); }
+    };
+    window.dispatchEvent(new Event("focus"));
+  }, dateOffset(2));
+  assert.match(await page.locator('.lead-card[data-lead-id="demo-3"] .job-summary').textContent(), /Visit overdue since/);
+  await assertFocusedInViewport(page, "#visitList button");
+});
+
 test("skip link focuses the workspace and backup messages use one live region", async (t) => {
   const page = await openWorkspace(t);
   await page.keyboard.press("Tab");

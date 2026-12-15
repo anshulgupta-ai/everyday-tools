@@ -96,6 +96,7 @@ let canRetrySave = false;
 let pendingImport = null;
 let lastDeletedLead = null;
 let firstVisit = false;
+let renderedDay = "";
 
 function localIsoDate(date = new Date()) {
   const year = date.getFullYear();
@@ -413,6 +414,7 @@ function renderOverview(due, today) {
 
 function render() {
   const today = localIsoDate();
+  renderedDay = today;
   const due = leads.filter((lead) => followUpDueDate(lead, today));
   refs.newCount.textContent = String(leads.filter((lead) => lead.status === "new").length);
   refs.quotedCount.textContent = String(leads.filter((lead) => lead.quote?.status === "sent").length);
@@ -450,6 +452,21 @@ function render() {
   } else {
     refs.emptyTitle.textContent = activeStatus === "booked" ? "No booked jobs." : "No requests in this stage.";
     refs.emptyMessage.textContent = "Choose another status or show all requests.";
+  }
+}
+
+function refreshForNewDay() {
+  if (localIsoDate() === renderedDay) return;
+  const focusedCardId = document.activeElement.closest?.(".lead-card")?.dataset.leadId;
+  const focusedOverviewId = document.activeElement.dataset?.jumpLead;
+  render();
+  if (focusedCardId) {
+    const card = [...refs.leadList.children].find((item) => item.dataset.leadId === focusedCardId);
+    revealAndFocus(card || refs.pipelineTitle);
+  } else if (focusedOverviewId) {
+    const button = [...refs.overviewPanel.querySelectorAll("button[data-jump-lead]")]
+      .find((item) => item.dataset.jumpLead === focusedOverviewId);
+    revealAndFocus(button || refs.pipelineTitle);
   }
 }
 
@@ -967,6 +984,11 @@ function init() {
   refs.gettingStarted.open = firstVisit;
   render();
   updateNavigation();
+  window.addEventListener("focus", refreshForNewDay);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshForNewDay();
+  });
+  window.setInterval(refreshForNewDay, 60_000);
   window.addEventListener("hashchange", updateNavigation);
   window.addEventListener("resize", updateNavigation);
   refs.leadForm.addEventListener("submit", handleSubmit);
