@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-15 — refresh the workspace after a new day starts
+
+- An open workspace now refreshes date-based follow-ups, booked-visit labels, and overview counts when the day changes. It checks once a minute and when the tab becomes active. If a request card or overview shortcut had focus, the refreshed target stays visible and focused.
+- Added a headless regression that advances the browser date without reloading and checks due work, today's visit, and focus. All fifteen workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with a long sample name. Updated labels and focus remained visible with no horizontal overflow or clipping.
+- Next milestone: manual screen-reader review of the inquiry-to-repeat, correction, deletion, and backup paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-14 — correct a mistaken job completion
 
 - Completed sample jobs now offer Reopen job. A confirmation explains when a repeat reminder will be removed; cancel keeps the job unchanged. Confirming restores the booked stage and scheduled visit, updates the overview and due work, and saves the correction in this browser.

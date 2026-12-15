@@ -12,6 +12,8 @@ An incorrect sample request can be deleted from its Edit details form after conf
 
 Booked request cards label visits scheduled for today or earlier, matching the owner overview. An overdue visit stays visible until it is rescheduled or marked completed.
 
+If this tab remains open overnight, date-based counts and visit labels refresh when the day changes or the tab becomes active again. A focused request stays visible during that refresh.
+
 If a sample job was marked completed by mistake, Reopen job returns it to the booked stage after confirmation. Reopening removes its repeat reminder so the next action matches the job's corrected status.
 
 ## Open the projects
