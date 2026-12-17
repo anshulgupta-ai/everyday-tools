@@ -14,6 +14,8 @@ Booked request cards label visits scheduled for today or earlier, matching the o
 
 If this tab remains open overnight, date-based counts and visit labels refresh when the day changes or the tab becomes active again. A focused request stays visible during that refresh.
 
+Request cards offer direct email and phone links when those details are saved, so an owner can start a reply from the request on a phone. If both are saved, both appear. A phone entry that cannot be safely dialed remains readable text.
+
 If a sample job was marked completed by mistake, Reopen job returns it to the booked stage after confirmation. Reopening removes its repeat reminder so the next action matches the job's corrected status.
 
 ## Open the projects

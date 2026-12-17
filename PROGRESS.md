@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-16 — reply from a request card
+
+- Request cards now show direct email and phone actions for every saved contact method. The links name the customer and destination for assistive technology. Unusual phone text stays visible without creating a potentially wrong dial action.
+- Added headless checks for email and phone destinations, both methods on one request, and imported contact text that should not become a dial or email instruction. All sixteen workflow tests passed, along with syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with long contact details. The links wrapped inside their cards with no page or card overflow. Manual screen-reader behavior remains unverified.
+- Next milestone: manual screen-reader review of inquiry-to-repeat, correction, deletion, contact, and backup paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-15 — refresh the workspace after a new day starts
 
 - An open workspace now refreshes date-based follow-ups, booked-visit labels, and overview counts when the day changes. It checks once a minute and when the tab becomes active. If a request card or overview shortcut had focus, the refreshed target stays visible and focused.
