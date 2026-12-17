@@ -20,6 +20,7 @@ const refs = {
   followUpDate: document.querySelector("#followUpDate"),
   leadNotes: document.querySelector("#leadNotes"),
   leadStatus: document.querySelector("#leadStatus"),
+  statusHint: document.querySelector("#statusHint"),
   formTitle: document.querySelector("#formTitle"),
   formError: document.querySelector("#formError"),
   saveLeadButton: document.querySelector("#saveLeadButton"),
@@ -553,6 +554,9 @@ function resetForm() {
   refs.saveLeadButton.textContent = "Save inquiry";
   refs.cancelEditButton.hidden = true;
   refs.deleteLeadButton.hidden = true;
+  refs.leadStatus.disabled = false;
+  refs.leadStatus.removeAttribute("aria-describedby");
+  refs.statusHint.hidden = true;
   clearFormError();
 }
 
@@ -618,6 +622,11 @@ function editLead(lead) {
   refs.followUpDate.value = lead.followUpDate;
   refs.leadNotes.value = lead.leadNotes;
   refs.leadStatus.value = lead.status;
+  const statusFollowsWork = Boolean(lead.job || ["sent", "accepted", "declined"].includes(lead.quote?.status));
+  refs.leadStatus.disabled = statusFollowsWork;
+  if (statusFollowsWork) refs.leadStatus.setAttribute("aria-describedby", refs.statusHint.id);
+  else refs.leadStatus.removeAttribute("aria-describedby");
+  refs.statusHint.hidden = !statusFollowsWork;
   refs.formTitle.textContent = `Edit ${lead.customerName}`;
   refs.saveLeadButton.textContent = "Save changes";
   refs.cancelEditButton.hidden = false;

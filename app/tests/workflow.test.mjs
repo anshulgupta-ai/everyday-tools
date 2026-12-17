@@ -82,6 +82,35 @@ test("request cards offer safe, named email and phone actions", async (t) => {
   assert.equal(await edited.getByRole("link", { name: "Email Morgan Ellis at morgan?subject=unsafe@example.com" }).getAttribute("href"), "mailto:morgan%3Fsubject%3Dunsafe@example.com");
 });
 
+test("editing details keeps quote and job stages tied to their actions", async (t) => {
+  const page = await openWorkspace(t);
+  await page.getByRole("button", { name: "Edit details for Avery Jones" }).click();
+  assert.equal(await page.locator("#leadStatus").isDisabled(), true);
+  assert.equal(await page.locator("#leadStatus").inputValue(), "quoted");
+  assert.equal(await page.locator("#leadStatus").getAttribute("aria-describedby"), "statusHint");
+  assert.equal(await page.locator("#statusHint").isVisible(), true);
+  await page.locator("#customerName").fill("Avery Jones Updated");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  const quoted = page.getByRole("article", { name: "Avery Jones Updated, Recurring clean, Quote sent" });
+  assert.equal(await quoted.count(), 1);
+  assert.equal(await quoted.getByRole("button", { name: "Mark quote declined for Avery Jones Updated" }).count(), 1);
+  await quoted.getByRole("button", { name: "Edit details for Avery Jones Updated" }).click();
+  await page.getByRole("button", { name: "Cancel edit" }).click();
+  assert.equal(await page.locator("#leadStatus").isEnabled(), true);
+  assert.equal(await page.locator("#leadStatus").getAttribute("aria-describedby"), null);
+  assert.equal(await page.locator("#statusHint").isHidden(), true);
+
+  await page.getByRole("button", { name: "Edit details for Priya Shah" }).click();
+  assert.equal(await page.locator("#leadStatus").isDisabled(), true);
+  assert.equal(await page.locator("#leadStatus").inputValue(), "booked");
+  await page.locator("#leadNotes").fill("Updated visit instructions.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")));
+  assert.equal(saved.leads.find((lead) => lead.customerName === "Avery Jones Updated").status, "quoted");
+  assert.equal(saved.leads.find((lead) => lead.customerName === "Priya Shah").status, "booked");
+  assert.equal(saved.leads.find((lead) => lead.customerName === "Priya Shah").leadNotes, "Updated visit instructions.");
+});
+
 test("sample inquiry reaches a saved repeat follow-up", async (t) => {
   const page = await openWorkspace(t);
   await page.evaluate(() => localStorage.setItem("serviceBusinessOS.leads.v1", JSON.stringify({ schema: 1, leads: [] })));
