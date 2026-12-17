@@ -186,6 +186,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .status-badge[data-status="closed"] { background: #eceff0; color: #53636a; }
 .lead-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 11px; color: var(--muted); font-size: .8rem; }
 .lead-meta span { overflow-wrap: anywhere; }
+.lead-meta .contact-link { min-height: 28px; color: var(--green); font-weight: 700; overflow-wrap: anywhere; text-underline-offset: 3px; }
 .due-label { color: var(--orange); font-weight: 800; }
 .lead-note { margin: 11px 0 0; color: #40565b; font-size: .87rem; line-height: 1.48; overflow-wrap: anywhere; white-space: pre-wrap; }
 .quote-summary { display: grid; gap: 3px; min-width: 0; margin-top: 12px; padding: 12px 14px; border-radius: 9px; background: #edf5f0; }

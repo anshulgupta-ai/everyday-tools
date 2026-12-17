@@ -279,6 +279,21 @@ function leadStatusLabel(lead) {
   return STATUS_LABELS[lead.status];
 }
 
+function contactLink(kind, value, customerName) {
+  const link = makeElement("a", "contact-link", `${kind}: ${value}`);
+  link.setAttribute("aria-label", `${kind === "Email" ? "Email" : "Call"} ${customerName} at ${value}`);
+  if (kind === "Email") {
+    link.href = `mailto:${encodeURIComponent(value).replace(/%40/g, "@")}`;
+  } else {
+    const dialNumber = value.trim();
+    if (!/^\+?[\d\s().-]{7,}$/.test(dialNumber) || dialNumber.replace(/\D/g, "").length < 7) {
+      return makeElement("span", "", `Phone: ${value}`);
+    }
+    link.href = `tel:${dialNumber.startsWith("+") ? "+" : ""}${dialNumber.replace(/\D/g, "")}`;
+  }
+  return link;
+}
+
 function buildLeadCard(lead) {
   const card = makeElement("article", "lead-card");
   card.dataset.leadId = lead.id;
@@ -294,7 +309,8 @@ function buildLeadCard(lead) {
   card.append(header);
 
   const meta = makeElement("div", "lead-meta");
-  meta.append(makeElement("span", "", lead.customerEmail || lead.customerPhone));
+  if (lead.customerEmail) meta.append(contactLink("Email", lead.customerEmail, lead.customerName));
+  if (lead.customerPhone) meta.append(contactLink("Phone", lead.customerPhone, lead.customerName));
   if (lead.followUpDate && ["new", "quoted"].includes(lead.status) && !isReadyToBook(lead)) {
     const due = lead.followUpDate <= localIsoDate();
     meta.append(makeElement("span", due ? "due-label" : "", `${due ? "Follow up due" : "Follow up"} ${readableDate(lead.followUpDate)}`));

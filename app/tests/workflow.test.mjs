@@ -54,6 +54,34 @@ async function assertFocusedInViewport(page, selector) {
   assert.equal(state.visible, true, JSON.stringify(state));
 }
 
+test("request cards offer safe, named email and phone actions", async (t) => {
+  const page = await openWorkspace(t);
+  const morgan = page.getByRole("article", { name: "Morgan Ellis, Deep clean, New inquiry" });
+  const email = morgan.getByRole("link", { name: "Email Morgan Ellis at morgan@example.com" });
+  assert.equal(await email.getAttribute("href"), "mailto:morgan@example.com");
+  const avery = page.getByRole("article", { name: "Avery Jones, Recurring clean, Quote sent" });
+  const phone = avery.getByRole("link", { name: "Call Avery Jones at (555) 010-0142" });
+  assert.equal(await phone.getAttribute("href"), "tel:5550100142");
+
+  await morgan.getByRole("button", { name: "Edit details for Morgan Ellis" }).click();
+  await page.locator("#customerPhone").fill("+1 (555) 010-0199");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  assert.equal(await morgan.getByRole("link", { name: "Call Morgan Ellis at +1 (555) 010-0199" }).getAttribute("href"), "tel:+15550100199");
+  assert.equal(await morgan.getByRole("link", { name: "Email Morgan Ellis at morgan@example.com" }).count(), 1);
+
+  await page.evaluate(() => {
+    const key = "serviceBusinessOS.leads.v1";
+    const data = JSON.parse(localStorage.getItem(key));
+    data.leads[0].customerPhone = "ext 123";
+    data.leads[0].customerEmail = "morgan?subject=unsafe@example.com";
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.reload();
+  const edited = page.getByRole("article", { name: "Morgan Ellis, Deep clean, New inquiry" });
+  assert.equal(await edited.getByText("Phone: ext 123").count(), 1);
+  assert.equal(await edited.getByRole("link", { name: "Email Morgan Ellis at morgan?subject=unsafe@example.com" }).getAttribute("href"), "mailto:morgan%3Fsubject%3Dunsafe@example.com");
+});
+
 test("sample inquiry reaches a saved repeat follow-up", async (t) => {
   const page = await openWorkspace(t);
   await page.evaluate(() => localStorage.setItem("serviceBusinessOS.leads.v1", JSON.stringify({ schema: 1, leads: [] })));
