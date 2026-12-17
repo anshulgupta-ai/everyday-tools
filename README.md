@@ -16,6 +16,8 @@ If this tab remains open overnight, date-based counts and visit labels refresh w
 
 Request cards offer direct email and phone links when those details are saved, so an owner can start a reply from the request on a phone. If both are saved, both appear. A phone entry that cannot be safely dialed remains readable text.
 
+After a quote has been sent or a job scheduled, the request's status follows its quote or job actions. Edit details still lets you correct contact information, service, follow-up date, and notes; the status field explains why it cannot be changed there.
+
 If a sample job was marked completed by mistake, Reopen job returns it to the booked stage after confirmation. Reopening removes its repeat reminder so the next action matches the job's corrected status.
 
 ## Open the projects

@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-17 — keep request stages in step with quotes and jobs
+
+- When a request already has a sent or decided quote or a job, its status field now shows the current stage but cannot be changed from Edit details. A short hint points to the request-card quote and job actions. Contact details, follow-up date, and notes remain editable.
+- Added headless coverage for editing a sent quote request and a booked job without changing their stages, plus resetting the form after cancel. All seventeen workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900. The status hint and controls stayed inside the form with no page or form overflow. Manual screen-reader behavior remains unverified.
+- Next milestone: manual screen-reader review of inquiry-to-repeat, correction, deletion, contact, and backup paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-16 — reply from a request card
 
 - Request cards now show direct email and phone actions for every saved contact method. The links name the customer and destination for assistive technology. Unusual phone text stays visible without creating a potentially wrong dial action.
