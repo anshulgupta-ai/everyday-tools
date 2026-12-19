@@ -295,6 +295,25 @@ function contactLink(kind, value, customerName) {
   return link;
 }
 
+function quoteText(lead) {
+  const price = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(lead.quote.amountCents / 100);
+  return `Quote for ${lead.customerName}\nService: ${lead.serviceType}\nPrice: ${price}\nIncludes: ${lead.quote.scope}`;
+}
+
+async function copyQuote(lead, button) {
+  const feedback = button.closest(".lead-card").querySelector(".copy-feedback");
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(quoteText(lead));
+    feedback.textContent = "Quote copied. Paste it into a message when you're ready.";
+    announce(`Quote copied for ${lead.customerName}.${lead.quote.status === "draft" ? " Record it as sent after you share it." : ""}`);
+  } catch {
+    feedback.textContent = "Copy did not work in this browser. Select the quote text above and copy it manually.";
+    announce(`Could not copy ${lead.customerName}'s quote. Select its price and scope manually.`);
+  }
+  feedback.hidden = false;
+}
+
 function buildLeadCard(lead) {
   const card = makeElement("article", "lead-card");
   card.dataset.leadId = lead.id;
@@ -353,6 +372,7 @@ function buildLeadCard(lead) {
   actions.append(edit);
   const quoteButton = actionButton(lead.quote ? "Edit quote" : "Prepare quote", "quote");
   actions.append(quoteButton);
+  if (lead.quote) actions.append(actionButton("Copy quote", "copy-quote", "lead-action", "Copy quote text"));
   if (lead.quote?.status === "sent") {
     for (const [status, label] of [["accepted", "Accepted"], ["declined", "Declined"]]) {
       const decision = actionButton(label, status, "lead-action", `Mark quote ${status}`);
@@ -374,6 +394,11 @@ function buildLeadCard(lead) {
     actions.append(repeat);
   }
   card.append(actions);
+  if (lead.quote) {
+    const feedback = makeElement("p", "copy-feedback");
+    feedback.hidden = true;
+    card.append(feedback);
+  }
   return card;
 }
 
@@ -689,6 +714,7 @@ function handleLeadAction(event) {
   if (!lead) return;
   if (button.dataset.action === "edit") return editLead(lead);
   if (button.dataset.action === "quote") return editQuote(lead);
+  if (button.dataset.action === "copy-quote" && lead.quote) return copyQuote(lead, button);
   if (button.dataset.action === "schedule") return editJob(lead);
   if (button.dataset.action === "repeat") return editRepeat(lead);
   if (button.dataset.action === "complete") {

@@ -111,6 +111,53 @@ test("editing details keeps quote and job stages tied to their actions", async (
   assert.equal(saved.leads.find((lead) => lead.customerName === "Priya Shah").leadNotes, "Updated visit instructions.");
 });
 
+test("copying a quote prepares shareable text without changing its status", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => {
+    window.copiedQuote = "";
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text) => { window.copiedQuote = text; } },
+    });
+  });
+  const avery = page.getByRole("article", { name: "Avery Jones, Recurring clean, Quote sent" });
+  const copy = avery.getByRole("button", { name: "Copy quote text for Avery Jones" });
+  await copy.click();
+  assert.equal(await page.evaluate(() => window.copiedQuote),
+    "Quote for Avery Jones\nService: Recurring clean\nPrice: $240.00\nIncludes: First visit deep clean, then biweekly standard cleans.");
+  assert.equal(await avery.locator(".copy-feedback").textContent(), "Quote copied. Paste it into a message when you're ready.");
+  assert.equal(await page.locator("#liveStatus").textContent(), "Quote copied for Avery Jones.");
+  assert.equal(await avery.locator(".status-badge").textContent(), "Quote sent");
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async () => { throw new Error("Clipboard denied"); } },
+    });
+  });
+  await copy.click();
+  assert.equal(await avery.locator(".copy-feedback").textContent(), "Copy did not work in this browser. Select the quote text above and copy it manually.");
+  assert.match(await page.locator("#liveStatus").textContent(), /Select its price and scope manually/);
+  assert.equal(await avery.locator(".status-badge").textContent(), "Quote sent");
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text) => { window.copiedQuote = text; } },
+    });
+  });
+
+  await page.getByRole("button", { name: "Prepare quote for Morgan Ellis" }).click();
+  await page.locator("#quoteAmount").fill("180");
+  await page.locator("#quoteScope").fill("One-time deep clean of two bedrooms.");
+  await page.getByRole("button", { name: "Save quote" }).click();
+  const morgan = page.getByRole("article", { name: "Morgan Ellis, Deep clean, New inquiry" });
+  await morgan.getByRole("button", { name: "Copy quote text for Morgan Ellis" }).click();
+  assert.match(await page.locator("#liveStatus").textContent(), /Record it as sent after you share it/);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")));
+  assert.equal(saved.leads.find((lead) => lead.customerName === "Morgan Ellis").quote.status, "draft");
+});
+
 test("sample inquiry reaches a saved repeat follow-up", async (t) => {
   const page = await openWorkspace(t);
   await page.evaluate(() => localStorage.setItem("serviceBusinessOS.leads.v1", JSON.stringify({ schema: 1, leads: [] })));
