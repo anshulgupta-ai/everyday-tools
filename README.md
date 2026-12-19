@@ -18,6 +18,8 @@ Request cards offer direct email and phone links when those details are saved, s
 
 After a quote has been sent or a job scheduled, the request's status follows its quote or job actions. Edit details still lets you correct contact information, service, follow-up date, and notes; the status field explains why it cannot be changed there.
 
+A prepared quote has a Copy quote action. It copies the customer's name, service, price, and scope as plain text for a message. Copying does not mark a draft as sent or change the customer's decision; record those steps after they happen. If clipboard access fails, the card explains how to copy the visible text manually.
+
 If a sample job was marked completed by mistake, Reopen job returns it to the booked stage after confirmation. Reopening removes its repeat reminder so the next action matches the job's corrected status.
 
 ## Open the projects
