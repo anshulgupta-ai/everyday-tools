@@ -2,6 +2,10 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-20 GitHub repository link
+
+- Updated the GitHub link on the Everyday Tools home page after the account rename. Verified that the new URL points to the same repository and that the rest of the page is unchanged.
+
 ## 2026-12-20 — protect changes across two open tabs
 
 - When another tab changes the browser-local workspace, the older tab now warns the owner and pauses its saves. Its session requests remain exportable. Reload latest asks for confirmation and shows the newer saved copy; the warning also reminds owners to copy unfinished form text. A save checks the stored value before writing in case the tab-change event has not arrived yet.
