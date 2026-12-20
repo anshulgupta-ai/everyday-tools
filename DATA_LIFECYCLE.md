@@ -8,6 +8,7 @@ This is a design for the first real-customer version of Service Business OS, not
 | --- | --- | --- |
 | First visit | Three sample requests are saved in this browser. | Clearing browser data removes them. |
 | Edit a request | The complete request list is saved to one local storage key. | There is no cross-device copy or history. |
+| Another tab changes the workspace | The older tab shows a warning and pauses its saves. Its current requests can be exported before reloading the latest saved copy. | The prototype does not merge edits from two tabs; unfinished form text is not included in an export. |
 | A save fails | A persistent warning says changes are only in this tab and links to backup export. If the workspace was read safely, the owner can retry the write; the in-memory requests remain exportable. | Closing or reloading before a successful retry or export loses those changes; the prototype does not automatically retry. Retry is unavailable when saved data is unreadable. |
 | Export | A JSON file contains the requests and an export time. | The owner must keep the downloaded file safe. |
 | Import | The file is checked, then its name, export time when available, request counts, and replacement count are shown before confirmation. | Import replaces the whole list; it does not merge or undo. |

@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-20 — protect changes across two open tabs
+
+- When another tab changes the browser-local workspace, the older tab now warns the owner and pauses its saves. Its session requests remain exportable. Reload latest asks for confirmation and shows the newer saved copy; the warning also reminds owners to copy unfinished form text. A save checks the stored value before writing in case the tab-change event has not arrived yet.
+- Added headless checks for two tabs, unrelated Everyday Tools data, a blocked stale save, backup export from the older tab, canceled and confirmed reload, and a changed value caught at save time. All twenty workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900. The warning, reload control, and export link fit without horizontal overflow. Manual screen-reader behavior and simultaneous-write races remain unverified.
+- Next milestone: manual screen-reader review of the workflow and recovery paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-19 — copy a prepared quote for a message
 
 - A prepared quote now has Copy quote on its request card. It copies the customer, service, price, and included work as plain text. Copying leaves draft, sent, and decision status unchanged; a visible message explains success or how to copy manually if the browser blocks clipboard access.
