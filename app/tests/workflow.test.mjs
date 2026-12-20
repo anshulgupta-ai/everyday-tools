@@ -764,6 +764,59 @@ test("failed browser saves stay exportable without claiming success", async (t) 
   assert.equal(await page.locator("#saveWarning").isHidden(), true);
 });
 
+test("another tab's update pauses stale saves and keeps an exportable copy", async (t) => {
+  const page = await openWorkspace(t);
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await other.evaluate(() => localStorage.setItem("dailyFocus", '["Original tools stay separate"]'));
+  assert.equal(await page.locator("#saveWarning").isHidden(), true);
+
+  await other.getByRole("button", { name: "Mark quote accepted for Avery Jones" }).click();
+  await page.locator("#saveWarning").waitFor({ state: "visible" });
+  assert.match(await page.locator("#saveWarningMessage").textContent(), /changed in another tab/);
+  assert.equal(await page.getByRole("button", { name: "Retry save" }).isHidden(), true);
+  assert.equal(await page.getByRole("button", { name: "Reload latest" }).isVisible(), true);
+
+  await page.getByRole("button", { name: "Edit details for Morgan Ellis" }).click();
+  await page.locator("#customerName").fill("Morgan Session Copy");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")));
+  assert.equal(stored.leads.find((lead) => lead.customerName === "Morgan Ellis")?.customerName, "Morgan Ellis");
+  assert.equal(stored.leads.find((lead) => lead.customerName === "Avery Jones")?.quote.status, "accepted");
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export backup" }).click(),
+  ]);
+  const exported = JSON.parse((await readFile(await download.path())).toString());
+  assert.equal(exported.leads.find((lead) => lead.customerName === "Morgan Session Copy")?.customerName, "Morgan Session Copy");
+  assert.equal(exported.leads.find((lead) => lead.customerName === "Avery Jones")?.quote.status, "sent");
+
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Reload latest" }).click();
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  page.once("dialog", (dialog) => dialog.accept());
+  await Promise.all([page.waitForNavigation(), page.getByRole("button", { name: "Reload latest" }).click()]);
+  assert.equal(await page.locator("#saveWarning").isHidden(), true);
+  assert.equal(await page.getByRole("article", { name: "Morgan Session Copy, Deep clean, New inquiry" }).count(), 0);
+  assert.equal(await page.getByRole("article", { name: "Avery Jones, Recurring clean, Quote accepted" }).count(), 1);
+});
+
+test("a changed saved value is caught even before a storage event", async (t) => {
+  const page = await openWorkspace(t);
+  await page.evaluate(() => {
+    const key = "serviceBusinessOS.leads.v1";
+    const data = JSON.parse(localStorage.getItem(key));
+    data.leads[0].customerName = "Other tab version";
+    localStorage.setItem(key, JSON.stringify(data));
+  });
+  await page.getByRole("button", { name: "Mark quote accepted for Avery Jones" }).click();
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")));
+  assert.equal(stored.leads.find((lead) => lead.customerName === "Other tab version")?.customerName, "Other tab version");
+  assert.equal(stored.leads.find((lead) => lead.customerName === "Avery Jones")?.quote.status, "sent");
+});
+
 test("retry saves session changes after a temporary storage failure", async (t) => {
   const page = await openWorkspace(t);
   await page.evaluate(() => {

@@ -60,7 +60,9 @@ const refs = {
   dataStatus: document.querySelector("#dataStatus"),
   liveStatus: document.querySelector("#liveStatus"),
   saveWarning: document.querySelector("#saveWarning"),
+  saveWarningMessage: document.querySelector("#saveWarningMessage"),
   retrySaveButton: document.querySelector("#retrySaveButton"),
+  reloadLatestButton: document.querySelector("#reloadLatestButton"),
   retrySaveStatus: document.querySelector("#retrySaveStatus"),
   prototypeNotice: document.querySelector(".prototype-notice p"),
   gettingStarted: document.querySelector("#gettingStarted"),
@@ -98,6 +100,8 @@ let pendingImport = null;
 let lastDeletedLead = null;
 let firstVisit = false;
 let renderedDay = "";
+let lastSavedRaw = null;
+let staleTab = false;
 
 function localIsoDate(date = new Date()) {
   const year = date.getFullYear();
@@ -163,7 +167,19 @@ function showSavedNotice() {
   refs.prototypeNotice.innerHTML = "<strong>Local prototype.</strong> Information stays in this browser. Use sample customer details for now; export a backup before clearing browser data.";
 }
 
+function markStaleTab() {
+  if (staleTab) return;
+  staleTab = true;
+  refs.saveWarningMessage.innerHTML = "<strong>Workspace changed in another tab.</strong> Saving here is paused to protect those changes. Export this tab's requests if needed, and copy any unfinished form text before reloading.";
+  refs.retrySaveButton.hidden = true;
+  refs.retrySaveStatus.hidden = true;
+  refs.reloadLatestButton.hidden = false;
+  refs.saveWarning.hidden = false;
+  document.body.classList.add("has-save-warning");
+}
+
 function persist() {
+  if (staleTab) return false;
   if (!storageAvailable) {
     refs.saveWarning.hidden = false;
     refs.retrySaveButton.hidden = !canRetrySave;
@@ -171,7 +187,13 @@ function persist() {
     return false;
   }
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ schema: 1, leads }));
+    if (localStorage.getItem(STORAGE_KEY) !== lastSavedRaw) {
+      markStaleTab();
+      return false;
+    }
+    const raw = JSON.stringify({ schema: 1, leads });
+    localStorage.setItem(STORAGE_KEY, raw);
+    lastSavedRaw = raw;
     refs.saveWarning.hidden = true;
     refs.retrySaveStatus.hidden = true;
     refs.retrySaveStatus.textContent = "";
@@ -188,7 +210,7 @@ function persist() {
 }
 
 function retrySave() {
-  if (!canRetrySave) return;
+  if (!canRetrySave || staleTab) return;
   storageAvailable = true;
   if (persist()) {
     showSavedNotice();
@@ -239,6 +261,7 @@ function load() {
   let raw;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
+    lastSavedRaw = raw;
   } catch {
     storageAvailable = false;
     showStorageIssue();
@@ -978,7 +1001,13 @@ function importBackup() {
 function startFresh() {
   if (!window.confirm("Remove only the unreadable Service Business OS data in this browser and start with an empty pipeline?")) return;
   try {
+    if (staleTab || localStorage.getItem(STORAGE_KEY) !== lastSavedRaw) {
+      markStaleTab();
+      setDataStatus("Workspace changed in another tab. Export this tab if needed, then reload before starting fresh.");
+      return;
+    }
     localStorage.removeItem(STORAGE_KEY);
+    lastSavedRaw = null;
     storageAvailable = true;
     canRetrySave = true;
     leads = [];
@@ -1036,6 +1065,9 @@ function init() {
   render();
   updateNavigation();
   window.addEventListener("focus", refreshForNewDay);
+  window.addEventListener("storage", (event) => {
+    if ((event.key === STORAGE_KEY || event.key === null) && event.newValue !== lastSavedRaw) markStaleTab();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") refreshForNewDay();
   });
@@ -1085,6 +1117,9 @@ function init() {
   refs.importButton.addEventListener("click", importBackup);
   refs.startFreshButton.addEventListener("click", startFresh);
   refs.retrySaveButton.addEventListener("click", retrySave);
+  refs.reloadLatestButton.addEventListener("click", () => {
+    if (window.confirm("Reload the latest saved workspace? Changes only in this tab and unfinished form text will be lost. Export a backup or copy text first if you need it.")) window.location.reload();
+  });
 }
 
 init();

@@ -48,9 +48,10 @@
         </div>
 
         <div id="saveWarning" class="save-warning" role="alert" hidden>
-          <p><strong>Changes were not saved in this browser.</strong> They are only in this tab and may disappear when it closes.</p>
+          <p id="saveWarningMessage"><strong>Changes were not saved in this browser.</strong> They are only in this tab and may disappear when it closes.</p>
           <div class="save-warning-actions">
             <button id="retrySaveButton" type="button" class="secondary-button" hidden>Retry save</button>
+            <button id="reloadLatestButton" type="button" class="secondary-button" hidden>Reload latest</button>
             <a href="#your-data">Export a backup before leaving</a>
           </div>
           <p id="retrySaveStatus" hidden></p>
