@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-21 — plan the next inquiry follow-up from its card
+
+- Due inquiries now offer Plan next follow-up, while open inquiries without a date offer Set follow-up date. Each action opens Edit details with the date field in view and focused. The owner chooses the next date; completed-job repeat reminders keep their own action.
+- Added a headless workflow check for both shortcuts, focus, saving a future date, and the due and missing-date queues updating. All twenty-one workflow tests passed.
+- Inspected isolated headless request-card screenshots at 375×812, 768×1024, and 1440×900 with a long customer name. Actions wrapped within the card with no horizontal overflow. Manual screen-reader behavior remains unverified.
+- Next milestone: manual screen-reader review of the workflow and recovery paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-20 GitHub repository link
 
 - Updated the GitHub link on the Everyday Tools home page after the account rename. Verified that the new URL points to the same repository and that the rest of the page is unchanged.

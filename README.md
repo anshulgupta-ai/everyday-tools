@@ -16,6 +16,8 @@ If this tab remains open overnight, date-based counts and visit labels refresh w
 
 Request cards offer direct email and phone links when those details are saved, so an owner can start a reply from the request on a phone. If both are saved, both appear. A phone entry that cannot be safely dialed remains readable text.
 
+Due inquiries have Plan next follow-up, and open inquiries missing a date have Set follow-up date. Both open Edit details at the date field; the owner chooses and saves the new date. Completed-job repeat reminders use their separate repeat action.
+
 After a quote has been sent or a job scheduled, the request's status follows its quote or job actions. Edit details still lets you correct contact information, service, follow-up date, and notes; the status field explains why it cannot be changed there.
 
 A prepared quote has a Copy quote action. It copies the customer's name, service, price, and scope as plain text for a message. Copying does not mark a draft as sent or change the customer's decision; record those steps after they happen. If clipboard access fails, the card explains how to copy the visible text manually.
