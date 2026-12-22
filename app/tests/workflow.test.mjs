@@ -54,6 +54,32 @@ async function assertFocusedInViewport(page, selector) {
   assert.equal(state.visible, true, JSON.stringify(state));
 }
 
+test("due and undated inquiries open directly at the follow-up date", async (t) => {
+  const page = await openWorkspace(t);
+  const morgan = page.getByRole("article", { name: "Morgan Ellis, Deep clean, New inquiry" });
+  await morgan.getByRole("button", { name: "Plan next follow-up for Morgan Ellis" }).click();
+  await assertFocusedInViewport(page, "#followUpDate");
+  await page.locator("#followUpDate").fill(dateOffset(4));
+  await page.getByRole("button", { name: "Save changes" }).click();
+  assert.equal(await morgan.getByRole("button", { name: "Plan next follow-up for Morgan Ellis" }).count(), 0);
+  assert.equal(await page.locator("#dueCount").textContent(), "0");
+
+  await page.locator("#customerName").fill("Undated Sample");
+  await page.locator("#customerPhone").fill("(555) 010-0101");
+  await page.locator("#serviceType").selectOption("Standard clean");
+  await page.getByRole("button", { name: "Save inquiry" }).click();
+  const undated = page.getByRole("article", { name: "Undated Sample, Standard clean, New inquiry" });
+  await undated.getByRole("button", { name: "Set follow-up date for Undated Sample" }).click();
+  await assertFocusedInViewport(page, "#followUpDate");
+  await page.locator("#followUpDate").fill(dateOffset(2));
+  await page.getByRole("button", { name: "Save changes" }).click();
+  assert.equal(await page.locator("#undatedSection").isHidden(), true);
+  assert.equal(await page.getByRole("button", { name: "Set follow-up date for Undated Sample" }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Plan next follow-up for Priya Shah" }).count(), 0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")));
+  assert.equal(saved.leads.find((lead) => lead.customerName === "Undated Sample").followUpDate, dateOffset(2));
+});
+
 test("request cards offer safe, named email and phone actions", async (t) => {
   const page = await openWorkspace(t);
   const morgan = page.getByRole("article", { name: "Morgan Ellis, Deep clean, New inquiry" });

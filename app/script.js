@@ -393,6 +393,11 @@ function buildLeadCard(lead) {
   };
   const edit = actionButton("Edit details", "edit");
   actions.append(edit);
+  const inquiryNeedsDate = ["new", "quoted"].includes(lead.status) && !isReadyToBook(lead) &&
+    (!lead.followUpDate || lead.followUpDate <= localIsoDate());
+  if (inquiryNeedsDate) {
+    actions.append(actionButton(lead.followUpDate ? "Plan next follow-up" : "Set follow-up date", "follow-up", "lead-action next"));
+  }
   const quoteButton = actionButton(lead.quote ? "Edit quote" : "Prepare quote", "quote");
   actions.append(quoteButton);
   if (lead.quote) actions.append(actionButton("Copy quote", "copy-quote", "lead-action", "Copy quote text"));
@@ -661,7 +666,7 @@ function handleSubmit(event) {
   returnToLead(lead.id);
 }
 
-function editLead(lead) {
+function editLead(lead, focus = refs.customerName) {
   refs.leadId.value = lead.id;
   refs.customerName.value = lead.customerName;
   refs.customerEmail.value = lead.customerEmail;
@@ -680,7 +685,7 @@ function editLead(lead) {
   refs.cancelEditButton.hidden = false;
   refs.deleteLeadButton.hidden = false;
   clearFormError();
-  revealAndFocus(refs.customerName);
+  revealAndFocus(focus);
   announce(`Editing ${lead.customerName}.`);
 }
 
@@ -736,6 +741,7 @@ function handleLeadAction(event) {
   const lead = leads.find((item) => item.id === card?.dataset.leadId);
   if (!lead) return;
   if (button.dataset.action === "edit") return editLead(lead);
+  if (button.dataset.action === "follow-up") return editLead(lead, refs.followUpDate);
   if (button.dataset.action === "quote") return editQuote(lead);
   if (button.dataset.action === "copy-quote" && lead.quote) return copyQuote(lead, button);
   if (button.dataset.action === "schedule") return editJob(lead);
