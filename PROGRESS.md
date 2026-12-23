@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-23 — make inquiry status choices match the workflow
+
+- The new-inquiry status picker now leaves quote and booked stages unavailable until their quote or job actions happen. A visible hint explains that relationship, and the field references the hint for assistive technology. Existing quoted and booked requests still display their current stage when editing details.
+- Updated the stage regression to cover the unavailable choices and hint after cancel. All twenty-one headless workflow tests passed, along with JavaScript syntax and whitespace checks.
+- Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900. The hint remained readable and inside the form without horizontal overflow. Manual screen-reader behavior remains unverified.
+- Next milestone: manual screen-reader review of the workflow and recovery paths. Real-data recovery remains a pilot gate; review the customer hypothesis by December 27.
+
 ## 2026-12-21 — plan the next inquiry follow-up from its card
 
 - Due inquiries now offer Plan next follow-up, while open inquiries without a date offer Set follow-up date. Each action opens Edit details with the date field in view and focused. The owner chooses the next date; completed-job repeat reminders keep their own action.

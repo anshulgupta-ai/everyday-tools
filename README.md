@@ -20,6 +20,8 @@ Due inquiries have Plan next follow-up, and open inquiries missing a date have S
 
 After a quote has been sent or a job scheduled, the request's status follows its quote or job actions. Edit details still lets you correct contact information, service, follow-up date, and notes; the status field explains why it cannot be changed there.
 
+The new-inquiry status picker offers New inquiry and Closed. Quote in progress and Job booked appear for context but cannot be selected there; preparing a quote or scheduling a job updates those stages.
+
 A prepared quote has a Copy quote action. It copies the customer's name, service, price, and scope as plain text for a message. Copying does not mark a draft as sent or change the customer's decision; record those steps after they happen. If clipboard access fails, the card explains how to copy the visible text manually.
 
 If the same workspace changes in another tab, this tab pauses saves so it cannot silently replace the newer saved copy. You can export this tab's requests, copy any unfinished form text, then choose Reload latest. The app does not merge edits from two tabs.
