@@ -110,6 +110,10 @@ test("request cards offer safe, named email and phone actions", async (t) => {
 
 test("editing details keeps quote and job stages tied to their actions", async (t) => {
   const page = await openWorkspace(t);
+  assert.equal(await page.locator('#leadStatus option[value="quoted"]').getAttribute("disabled"), "");
+  assert.equal(await page.locator('#leadStatus option[value="booked"]').getAttribute("disabled"), "");
+  assert.equal(await page.locator("#statusHint").textContent(), "Quote and job stages update from their request cards.");
+  assert.equal(await page.locator("#leadStatus").getAttribute("aria-describedby"), "statusHint");
   await page.getByRole("button", { name: "Edit details for Avery Jones" }).click();
   assert.equal(await page.locator("#leadStatus").isDisabled(), true);
   assert.equal(await page.locator("#leadStatus").inputValue(), "quoted");
@@ -123,8 +127,8 @@ test("editing details keeps quote and job stages tied to their actions", async (
   await quoted.getByRole("button", { name: "Edit details for Avery Jones Updated" }).click();
   await page.getByRole("button", { name: "Cancel edit" }).click();
   assert.equal(await page.locator("#leadStatus").isEnabled(), true);
-  assert.equal(await page.locator("#leadStatus").getAttribute("aria-describedby"), null);
-  assert.equal(await page.locator("#statusHint").isHidden(), true);
+  assert.equal(await page.locator("#leadStatus").getAttribute("aria-describedby"), "statusHint");
+  assert.equal(await page.locator("#statusHint").textContent(), "Quote and job stages update from their request cards.");
 
   await page.getByRole("button", { name: "Edit details for Priya Shah" }).click();
   assert.equal(await page.locator("#leadStatus").isDisabled(), true);

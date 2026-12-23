@@ -608,8 +608,8 @@ function resetForm() {
   refs.cancelEditButton.hidden = true;
   refs.deleteLeadButton.hidden = true;
   refs.leadStatus.disabled = false;
-  refs.leadStatus.removeAttribute("aria-describedby");
-  refs.statusHint.hidden = true;
+  refs.leadStatus.setAttribute("aria-describedby", refs.statusHint.id);
+  refs.statusHint.textContent = "Quote and job stages update from their request cards.";
   clearFormError();
 }
 
@@ -677,9 +677,10 @@ function editLead(lead, focus = refs.customerName) {
   refs.leadStatus.value = lead.status;
   const statusFollowsWork = Boolean(lead.job || ["sent", "accepted", "declined"].includes(lead.quote?.status));
   refs.leadStatus.disabled = statusFollowsWork;
-  if (statusFollowsWork) refs.leadStatus.setAttribute("aria-describedby", refs.statusHint.id);
-  else refs.leadStatus.removeAttribute("aria-describedby");
-  refs.statusHint.hidden = !statusFollowsWork;
+  refs.leadStatus.setAttribute("aria-describedby", refs.statusHint.id);
+  refs.statusHint.textContent = statusFollowsWork
+    ? "Use the request card to change a quote or job status."
+    : "Quote and job stages update from their request cards.";
   refs.formTitle.textContent = `Edit ${lead.customerName}`;
   refs.saveLeadButton.textContent = "Save changes";
   refs.cancelEditButton.hidden = false;

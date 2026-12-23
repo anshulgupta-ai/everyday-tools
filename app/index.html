@@ -220,14 +220,14 @@
                   <textarea id="leadNotes" name="leadNotes" maxlength="600" rows="4" placeholder="What did they ask for? Any timing or home details?"></textarea>
                 </label>
                 <label class="full" for="leadStatus">Status
-                  <select id="leadStatus" name="leadStatus">
+                  <select id="leadStatus" name="leadStatus" aria-describedby="statusHint">
                     <option value="new">New inquiry</option>
-                    <option value="quoted">Quote in progress</option>
-                    <option value="booked">Job booked</option>
+                    <option value="quoted" disabled>Quote in progress</option>
+                    <option value="booked" disabled>Job booked</option>
                     <option value="closed">Closed</option>
                   </select>
                 </label>
-                <p id="statusHint" class="field-hint full" hidden>Use the request card to change a quote or job status.</p>
+                <p id="statusHint" class="field-hint full">Quote and job stages update from their request cards.</p>
               </div>
               <p id="formError" class="form-error" role="alert" hidden></p>
               <div class="form-actions">
