@@ -47,6 +47,14 @@ The browser-local demo now carries an inquiry through a quote decision, schedule
 
 Keep solo residential cleaning providers as the provisional first audience. The next work should finish accessibility review and specify secure access, data recovery, and privacy requirements before considering real records. A private pilot, outreach, hosting, or public release remains an owner decision. Review this hypothesis again by 2026-12-27, or sooner if user evidence arrives.
 
+## 2026-12-28 hypothesis review
+
+The sample workflow now also supports quick follow-up planning, shareable quote text, correction of a completed job, deletion with a short undo window, and protection against a stale browser tab overwriting a newer saved copy. Headless workflow tests cover these paths. This strengthens confidence that the prototype can demonstrate the full flow with sample data; it is not evidence of customer demand or safe handling of real records.
+
+There have still been no approved conversations with cleaning providers, observed task sessions, or usage results. The four assumptions above remain unvalidated. Keep solo residential cleaning as the provisional audience, and keep the scope focused on inquiry through repeat work. Do not expand into team features, billing, or hosting based on prototype progress alone.
+
+Prioritize a manual screen-reader review and sample-data recovery rehearsal next. The [research plan](PILOT_READINESS.md#step-1-sample-data-research-after-owner-approval) is ready if the owner approves outreach; no contact should begin automatically. Account access, cross-device recovery, privacy and retention decisions, and explicit pilot approval remain gates before real customer data. Reassess the hypothesis by 2027-01-28, or sooner if observed user evidence arrives.
+
 ## Operating boundaries
 
 - Continue this one product in the existing Git repository and daily chat. Update [`ROADMAP.md`](ROADMAP.md) and [`PROGRESS.md`](PROGRESS.md) as work ships.

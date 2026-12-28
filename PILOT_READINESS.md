@@ -4,7 +4,7 @@ Service Business OS is a browser-local prototype for sample records. This sheet 
 
 ## Current decision: no real-data pilot
 
-As of 2026-12-04, the inquiry-to-repeat workflow and JSON backup work with sample data, but no cleaning provider has reviewed the product. There is no account, shared storage, device-loss recovery, record deletion flow, or completed manual screen-reader review. Keep the prototype on sample data only.
+As of 2026-12-28, the inquiry-to-repeat workflow, JSON backup, sample request deletion with a short undo window, and two-tab overwrite warning work with sample data, but no cleaning provider has reviewed the product. There is no account, shared storage, device-loss recovery, or completed manual screen-reader review. Keep the prototype on sample data only.
 
 ## Step 1: sample-data research, after owner approval
 
@@ -27,13 +27,13 @@ As of 2026-12-04, the inquiry-to-repeat workflow and JSON backup work with sampl
 
 All gates below need evidence and an explicit owner decision before any real customer details are entered. The first pilot should be a small, time-limited owner-only workspace; team access is a later question unless research changes that priority.
 
-| Gate | Evidence required | State on 2026-12-04 |
+| Gate | Evidence required | State on 2026-12-28 |
 | --- | --- | --- |
 | Product value | Approved sample-data research with observed tasks and a written review of the four assumptions. | Missing; no participants yet. |
 | Accessibility | Manual screen-reader and keyboard pass through inquiry, quote, job, repeat, backup, and error recovery; blocking issues fixed and rechecked. | Pending; automated focus checks exist. |
-| Privacy and deletion | Plain-language notice for the owner, data minimization, record correction and deletion, retention period, and backup deletion rules. | Design started in [DATA_LIFECYCLE.md](DATA_LIFECYCLE.md); implementation missing. |
+| Privacy and deletion | Plain-language notice for the owner, data minimization, record correction and deletion, retention period, and backup deletion rules. | Sample request correction and deletion exist; retention and backup deletion rules for real data are not implemented. |
 | Owner access | Implemented account recovery, workspace authorization, session revocation, and cross-workspace denial checks. | Design in [ACCESS_MODEL.md](ACCESS_MODEL.md); no accounts yet. |
-| Save and recovery | Confirmed-save feedback; automatic backup and restore; measured recovery gap; second-device loss rehearsal; interrupted restore and deletion checks. | Browser-local export and failure warning exist; device-loss recovery missing. |
+| Save and recovery | Confirmed-save feedback; automatic backup and restore; measured recovery gap; second-device loss rehearsal; interrupted restore and deletion checks. | Browser-local export, failed-save warning, and stale-tab protection exist; device-loss recovery is missing. |
 | Operations and cost | Named operator for incidents and support, backup monitoring, a rollback plan, and a cost estimate reviewed before enabling any hosting or paid service. | Not decided; no hosting authorized. |
 | Pilot scope and consent | Named owner, participant count, duration, data scope, success measures, stop conditions, and explicit approval for outreach and real data. | Not approved. |
 
@@ -48,4 +48,4 @@ All gates below need evidence and an explicit owner decision before any real cus
 - Recovery and exit path, including how to export and erase data:
 - Explicit approvals in this chat for outreach, real data, publication, and any paid service as applicable:
 
-Do not mark a gate complete because this sheet exists. The next product work is a manual accessibility review and focused reliability fixes; the next hypothesis review is due by 2026-12-27.
+Do not mark a gate complete because this sheet exists. The next product work is a manual accessibility review and sample-data recovery rehearsal; the next hypothesis review is due by 2027-01-28.
