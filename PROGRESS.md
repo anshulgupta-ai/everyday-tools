@@ -2,6 +2,13 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-28 — review the customer hypothesis and pilot gates
+
+- Reviewed the sample workflow, product brief, roadmap, pilot sheet, progress log, and recent commits. The prototype now demonstrates inquiry through repeat work plus several correction and backup paths, but there are still no observed cleaning-provider sessions or usage results. All four customer assumptions remain unvalidated; solo residential cleaning stays the provisional audience.
+- Corrected the pilot sheet: sample request deletion and a short undo window now exist, while real-data retention, backup deletion, accounts, and device-loss recovery do not. Added a sample-data recovery rehearsal to the roadmap and set the next hypothesis review for January 28, 2027. No outreach, real data, hosting, or paid service was used.
+- Ran the headless workflow suite and checked the documentation diff. No app interface changed, so a new visual check was not needed. Manual screen-reader review remains open.
+- Next milestone: manual screen-reader review and a separate-profile sample-data recovery rehearsal before any pilot decision.
+
 ## 2026-12-23 — make inquiry status choices match the workflow
 
 - The new-inquiry status picker now leaves quote and booked stages unavailable until their quote or job actions happen. A visible hint explains that relationship, and the field references the hint for assistive technology. Existing quoted and booked requests still display their current stage when editing details.
