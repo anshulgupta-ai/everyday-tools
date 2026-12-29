@@ -708,6 +708,57 @@ test("backup preview rejects invalid files and cancellation keeps current reques
   assert.equal(await page.getByRole("heading", { name: "Jordan Test" }).count(), 0);
 });
 
+test("sample backup restores the full workflow in a separate browser profile", async (t) => {
+  const source = await openWorkspace(t);
+  await source.getByRole("button", { name: "Mark job completed for Priya Shah" }).click();
+  await source.getByRole("button", { name: "Plan repeat follow-up for Priya Shah" }).click();
+  const repeatDate = dateOffset(14);
+  await source.locator("#repeatDate").fill(repeatDate);
+  await source.getByRole("button", { name: "Save reminder" }).click();
+
+  const [download] = await Promise.all([
+    source.waitForEvent("download"),
+    source.getByRole("button", { name: "Export backup" }).click(),
+  ]);
+  const backup = await readFile(await download.path());
+  const exported = JSON.parse(backup.toString());
+  assert.equal(exported.leads.length, 3);
+  assert.equal(exported.leads.find((lead) => lead.customerName === "Priya Shah").job.repeatDate, repeatDate);
+
+  // A second context has separate browser storage, like a new browser profile.
+  const context = await source.context().browser().newContext({ acceptDownloads: true });
+  t.after(() => context.close());
+  const restored = await context.newPage();
+  await restored.goto(source.url());
+  await restored.evaluate(() => {
+    localStorage.setItem("dailyFocus", '["Keep original tools"]');
+    localStorage.setItem("serviceBusinessOS.leads.v1", JSON.stringify({ schema: 1, leads: [] }));
+  });
+  await restored.reload();
+  assert.equal(await restored.locator(".lead-card").count(), 0);
+
+  await restored.locator("#importFile").setInputFiles({
+    name: "recovery-sample.json", mimeType: "application/json", buffer: backup,
+  });
+  await restored.waitForFunction(() => !document.querySelector("#importButton").disabled);
+  assert.match(await restored.locator("#dataStatus").textContent(), /replace 0 current requests/);
+  restored.once("dialog", (dialog) => dialog.accept());
+  await restored.getByRole("button", { name: "Import backup" }).click();
+  await restored.reload();
+
+  const saved = await restored.evaluate(() => ({
+    prototype: JSON.parse(localStorage.getItem("serviceBusinessOS.leads.v1")),
+    originalTools: localStorage.getItem("dailyFocus"),
+  }));
+  assert.deepEqual(saved.prototype.leads, exported.leads);
+  assert.equal(saved.originalTools, '["Keep original tools"]');
+  assert.equal(await restored.locator(".lead-card").count(), 3);
+  assert.equal(await restored.getByRole("article", { name: "Morgan Ellis, Deep clean, New inquiry" }).count(), 1);
+  assert.equal(await restored.getByRole("article", { name: "Avery Jones, Recurring clean, Quote sent" }).count(), 1);
+  assert.equal(await restored.getByRole("article", { name: "Priya Shah, Move-in / move-out, Closed" }).count(), 1);
+  assert.match(await restored.getByRole("article", { name: "Priya Shah, Move-in / move-out, Closed" }).textContent(), /Repeat follow-up/);
+});
+
 test("unreadable saved data is preserved until a scoped reset is confirmed", async (t) => {
   const page = await openWorkspace(t);
   const unreadable = "{broken prototype data";
