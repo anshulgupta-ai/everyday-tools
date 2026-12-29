@@ -2,6 +2,12 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-29 — rehearse sample backup recovery in another browser profile
+
+- Added a headless recovery rehearsal that exports a sample workspace with an inquiry, quote, completed job, and repeat reminder, then imports it into a separate browser profile with an empty prototype workspace. After reload, it compares all restored requests with the backup and confirms unrelated Everyday Tools data stays intact.
+- All twenty-two headless workflow tests passed. The test changes no app interface, so visual QA was not repeated. Updated the roadmap, README, and pilot sheet to distinguish this sample-data evidence from the missing automatic backup and device-loss safeguards needed for real customer records.
+- Next milestone: manual screen-reader review of the full workflow and backup recovery. Keep the prototype on sample data until the real-data pilot gates are met and approved.
+
 ## 2026-12-28 — review the customer hypothesis and pilot gates
 
 - Reviewed the sample workflow, product brief, roadmap, pilot sheet, progress log, and recent commits. The prototype now demonstrates inquiry through repeat work plus several correction and backup paths, but there are still no observed cleaning-provider sessions or usage results. All four customer assumptions remain unvalidated; solo residential cleaning stays the provisional audience.

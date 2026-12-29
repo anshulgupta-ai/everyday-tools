@@ -24,7 +24,7 @@ The first customer is a solo residential cleaning provider. The next delivery sl
 5. Tighten first-visit instructions and empty states after the accessibility review.
 6. [x] Prepare a short [sample-data research plan](PILOT_READINESS.md#step-1-sample-data-research-after-owner-approval) to test the four product assumptions with cleaning providers. Outreach still needs owner approval.
 7. Use the [pilot-readiness decision sheet](PILOT_READINESS.md#step-2-real-data-pilot-gates) to review privacy, access, recovery, hosting cost, and outreach before any real-user trial. The sheet is drafted; the evidence and owner decision remain pending.
-8. Rehearse recovery with sample data in a separate browser profile: export, clear only the prototype workspace, import, and compare the restored inquiry, quote, job, and repeat reminder. Record any gap before treating backup as a pilot safeguard.
+8. [x] Rehearse recovery with sample data in a separate browser profile: export, clear only the prototype workspace, import, and compare the restored inquiry, quote, job, and repeat reminder. The headless rehearsal passes; it does not establish device-loss recovery for real customer data.
 
 The 2026-12-28 [hypothesis review](PRODUCT.md#2026-12-28-hypothesis-review) found no customer validation yet. Keep the workflow focused, complete accessibility and recovery evidence, and reassess by 2027-01-28 or when new evidence arrives. Sample-data research needs the owner's approval before outreach; real customer data remains outside the prototype.
 

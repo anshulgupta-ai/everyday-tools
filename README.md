@@ -37,7 +37,7 @@ No paid service is required for the local prototype. Hosting, real customer acco
 
 ## Check the main workflow
 
-Contributors can run headless browser checks for the full sample inquiry-to-repeat workflow and backup safety. The backup checks verify file identity and export-time preview, rejection of invalid files, an older-file fallback, canceled restore preserving current requests, confirmed restore surviving a reload, a scoped reset that preserves original Everyday Tools data, and an exportable session after browser storage fails. Checks use a temporary local server and isolated browser data; they do not open a visible browser window.
+Contributors can run headless browser checks for the full sample inquiry-to-repeat workflow and backup safety. The backup checks verify file identity and export-time preview, rejection of invalid files, an older-file fallback, canceled restore preserving current requests, confirmed restore surviving a reload, a sample backup restored in a separate browser profile with inquiry, quote, job, and repeat reminder intact, a scoped reset that preserves original Everyday Tools data, and an exportable session after browser storage fails. Checks use a temporary local server and isolated browser data; they do not open a visible browser window.
 
 ```bash
 npm ci
