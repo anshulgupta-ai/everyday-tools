@@ -2,6 +2,12 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-30 — check recovery when an import cannot be saved
+
+- Added a headless interrupted-import check. When browser storage rejects the imported sample workspace, the app warns that the imported requests exist only in the current tab, keeps the earlier saved workspace intact, and allows a new export before leaving. Reloading shows the earlier saved workspace.
+- All twenty-three headless workflow tests passed, plus syntax and whitespace checks. This adds regression coverage without changing the app interface; visual QA was not repeated. Updated the roadmap and README to reflect the recovery evidence.
+- Next milestone: manual screen-reader review of inquiry through repeat work and backup recovery. Automatic backup and device-loss recovery remain real-data pilot gates.
+
 ## 2026-12-29 — rehearse sample backup recovery in another browser profile
 
 - Added a headless recovery rehearsal that exports a sample workspace with an inquiry, quote, completed job, and repeat reminder, then imports it into a separate browser profile with an empty prototype workspace. After reload, it compares all restored requests with the backup and confirms unrelated Everyday Tools data stays intact.
