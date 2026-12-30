@@ -759,6 +759,49 @@ test("sample backup restores the full workflow in a separate browser profile", a
   assert.match(await restored.getByRole("article", { name: "Priya Shah, Move-in / move-out, Closed" }).textContent(), /Repeat follow-up/);
 });
 
+test("an interrupted restore keeps the prior saved copy and offers a session export", async (t) => {
+  const page = await openWorkspace(t);
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export backup" }).click(),
+  ]);
+  const backup = await readFile(await download.path());
+  await page.locator("#customerName").fill("Jordan Before Restore");
+  await page.locator("#customerPhone").fill("(555) 010-0191");
+  await page.locator("#serviceType").selectOption("Standard clean");
+  await page.getByRole("button", { name: "Save inquiry" }).click();
+  const priorSaved = await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1"));
+
+  await page.locator("#importFile").setInputFiles({
+    name: "earlier-sample.json", mimeType: "application/json", buffer: backup,
+  });
+  await page.waitForFunction(() => !document.querySelector("#importButton").disabled);
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "serviceBusinessOS.leads.v1") throw new DOMException("Storage full", "QuotaExceededError");
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Import backup" }).click();
+  assert.equal(await page.locator(".lead-card").count(), 3);
+  assert.equal(await page.locator("#saveWarning").isVisible(), true);
+  assert.match(await page.locator("#dataStatus").textContent(), /loaded for this session only/);
+  assert.equal(await page.evaluate(() => localStorage.getItem("serviceBusinessOS.leads.v1")), priorSaved);
+
+  const [sessionDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export backup" }).click(),
+  ]);
+  const sessionCopy = JSON.parse((await readFile(await sessionDownload.path())).toString());
+  assert.equal(sessionCopy.leads.length, 3);
+  assert.equal(sessionCopy.leads.some((lead) => lead.customerName === "Jordan Before Restore"), false);
+  await page.reload();
+  assert.equal(await page.locator(".lead-card").count(), 4);
+  assert.equal(await page.getByRole("heading", { name: "Jordan Before Restore" }).count(), 1);
+});
+
 test("unreadable saved data is preserved until a scoped reset is confirmed", async (t) => {
   const page = await openWorkspace(t);
   const unreadable = "{broken prototype data";
