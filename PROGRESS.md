@@ -2,6 +2,12 @@
 
 This file keeps a simple record of daily improvements.
 
+## 2026-12-31 — keep contact guidance available during form errors
+
+- Linked the email-or-phone guidance to both contact fields for screen readers. When a required-contact error appears, each field now refers to both the guidance and the error; correcting either field clears only the error reference. Other field descriptions are preserved by the shared error handler.
+- All twenty-three headless workflow tests passed, including new checks for the guidance before and after correction. Syntax and whitespace checks passed. Inspected isolated headless screenshots at 375×812, 768×1024, and 1440×900 with a long sample name and the contact error visible; there was no horizontal overflow or clipped error text. Manual screen-reader behavior remains unverified.
+- Next milestone: manual screen-reader review of the full inquiry-to-repeat and backup paths. Automatic backup and device-loss recovery remain real-data pilot gates.
+
 ## 2026-12-30 — check recovery when an import cannot be saved
 
 - Added a headless interrupted-import check. When browser storage rejects the imported sample workspace, the app warns that the imported requests exist only in the current tab, keeps the earlier saved workspace intact, and allows a new export before leaving. Reloading shows the earlier saved workspace.
