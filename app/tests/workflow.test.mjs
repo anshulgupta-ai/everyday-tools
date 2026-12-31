@@ -616,10 +616,14 @@ test("form errors stay beside the field that needs attention", async (t) => {
   assert.equal(await page.locator("#formError").evaluate((error) => error.previousElementSibling?.classList.contains("field-hint")), true);
   assert.equal(await page.locator("#customerEmail").getAttribute("aria-invalid"), "true");
   assert.equal(await page.locator("#customerPhone").getAttribute("aria-invalid"), "true");
+  assert.equal(await page.locator("#customerEmail").getAttribute("aria-describedby"), "contactHint formError");
+  assert.equal(await page.locator("#customerPhone").getAttribute("aria-describedby"), "contactHint formError");
   await page.locator("#customerPhone").fill("(555) 010-0188");
   assert.equal(await page.locator("#formError").isHidden(), true);
   assert.equal(await page.locator("#customerEmail").getAttribute("aria-invalid"), null);
   assert.equal(await page.locator("#customerPhone").getAttribute("aria-invalid"), null);
+  assert.equal(await page.locator("#customerEmail").getAttribute("aria-describedby"), "contactHint");
+  assert.equal(await page.locator("#customerPhone").getAttribute("aria-describedby"), "contactHint");
 
   await page.getByRole("button", { name: "Prepare quote for Morgan Ellis" }).click();
   await page.getByRole("button", { name: "Save quote" }).click();

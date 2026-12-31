@@ -568,9 +568,13 @@ function returnToLead(id) {
 }
 
 function clearFieldError(errorElement) {
-  errorElement.closest("form")?.querySelectorAll(`[aria-describedby="${errorElement.id}"]`).forEach((control) => {
+  errorElement.closest("form")?.querySelectorAll("[aria-describedby]").forEach((control) => {
+    const descriptions = control.getAttribute("aria-describedby").split(/\s+/).filter(Boolean);
+    if (!descriptions.includes(errorElement.id)) return;
     control.removeAttribute("aria-invalid");
-    control.removeAttribute("aria-describedby");
+    const remaining = descriptions.filter((id) => id !== errorElement.id);
+    if (remaining.length) control.setAttribute("aria-describedby", remaining.join(" "));
+    else control.removeAttribute("aria-describedby");
   });
   errorElement.hidden = true;
   errorElement.textContent = "";
@@ -588,13 +592,14 @@ function setFieldError(errorElement, message, control, afterElement) {
   errorElement.hidden = false;
   if (control) {
     control.setAttribute("aria-invalid", "true");
-    control.setAttribute("aria-describedby", errorElement.id);
+    const descriptions = control.getAttribute("aria-describedby")?.split(/\s+/).filter(Boolean) || [];
+    control.setAttribute("aria-describedby", [...new Set([...descriptions, errorElement.id])].join(" "));
     control.focus();
   }
 }
 
 function clearFieldErrorOnInput(errorElement, event) {
-  if (event.target.getAttribute("aria-describedby") === errorElement.id) clearFieldError(errorElement);
+  if (event.target.getAttribute("aria-describedby")?.split(/\s+/).includes(errorElement.id)) clearFieldError(errorElement);
 }
 
 function showFormError(message, control) { setFieldError(refs.formError, message, control); }
@@ -629,9 +634,9 @@ function handleSubmit(event) {
   const existing = leads.find((item) => item.id === refs.leadId.value);
   if (!customerName) return showFormError("Add a customer name.", refs.customerName);
   if (!customerEmail && !customerPhone) {
-    setFieldError(refs.formError, "Add an email or phone number for a reply.", refs.customerEmail, refs.leadForm.querySelector(".field-hint"));
+    setFieldError(refs.formError, "Add an email or phone number for a reply.", refs.customerEmail, refs.leadForm.querySelector("#contactHint"));
     refs.customerPhone.setAttribute("aria-invalid", "true");
-    refs.customerPhone.setAttribute("aria-describedby", refs.formError.id);
+    refs.customerPhone.setAttribute("aria-describedby", `${refs.customerPhone.getAttribute("aria-describedby")} ${refs.formError.id}`);
     return;
   }
   if (customerEmail && refs.customerEmail.validity.typeMismatch) return showFormError("Enter a valid email address.", refs.customerEmail);

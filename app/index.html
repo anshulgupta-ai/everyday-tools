@@ -197,12 +197,12 @@
                   <input id="customerName" name="customerName" type="text" maxlength="100" autocomplete="name" required placeholder="e.g., Taylor Reed">
                 </label>
                 <label for="customerEmail">Email
-                  <input id="customerEmail" name="customerEmail" type="email" maxlength="150" autocomplete="email" placeholder="taylor@example.com">
+                  <input id="customerEmail" name="customerEmail" type="email" maxlength="150" autocomplete="email" aria-describedby="contactHint" placeholder="taylor@example.com">
                 </label>
                 <label for="customerPhone">Phone
-                  <input id="customerPhone" name="customerPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="(555) 010-0123">
+                  <input id="customerPhone" name="customerPhone" type="tel" maxlength="40" autocomplete="tel" aria-describedby="contactHint" placeholder="(555) 010-0123">
                 </label>
-                <p class="field-hint full">Add an email or phone number so you know how to reply.</p>
+                <p id="contactHint" class="field-hint full">Add an email or phone number so you know how to reply.</p>
                 <label for="serviceType">Service <span class="required">Required</span>
                   <select id="serviceType" name="serviceType" required>
                     <option value="">Choose a service</option>
